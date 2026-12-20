@@ -23,11 +23,11 @@ Same brief, same start commit, same limit (40 turns, `--effort medium`), one fre
 
 ## Repeat it
 
-1. Read [`REPLICATE.md`](REPLICATE.md): start commits, branches, server settings, exact command.
-2. Run one task with [`scripts/cmp_run.py`](scripts/cmp_run.py).
-3. Review it and store the row with [`scripts/compare.py`](scripts/compare.py); rebuild the report with [`scripts/report.py`](scripts/report.py).
+You need: a Mac or Linux box with `llama-server` ([llama.cpp](https://github.com/ggml-org/llama.cpp)) serving the model on port 8123, Node 24, Python 3, and a clone of [Margin](https://github.com/botchway44/margin) with `margin-cli` built (`npm run build` in `ui/apps/margin-cli`).
 
-Needs a Mac or Linux box with `llama-server` (llama.cpp), Node 24, Python 3 and a clone of Margin. Qwen's exact server settings are in [`scripts/qwen-server.env`](scripts/qwen-server.env).
+1. Read [`REPLICATE.md`](REPLICATE.md): start commits, branches, server settings, the exact command. Qwen's server settings are in [`scripts/qwen-server.env`](scripts/qwen-server.env).
+2. Run one task: `python3 scripts/cmp_run.py TASK MODEL RUN`.
+3. Review it and store the row with `scripts/compare.py`; rebuild the report with `scripts/report.py`.
 
 ## What is here
 
