@@ -15,6 +15,13 @@ REPOS = {"q1": W / "q1", "q3": W / "q3", "main": W / "q4", "c343-s7": Path.home(
 ENVX = {**os.environ, "PATH": "/opt/homebrew/opt/node@24/bin:" + os.environ["PATH"]}
 
 task_id, model, run = sys.argv[1], sys.argv[2], int(sys.argv[3])
+# The CLI checkout must contain the local file-write fix (C-466, ce4ccb98): a build without it hands write_file/edit_file to llama-server's own tool and every write fails
+# (this handicapped the first six Qwen cli-effort runs). Refuse to run on such a build, and print the commit so the run record can carry it.
+CLI_REPO = CLI.parents[3]
+cli_commit = subprocess.run(["git", "-C", str(CLI_REPO), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+has_fix = subprocess.run(["git", "-C", str(CLI_REPO), "merge-base", "--is-ancestor", "ce4ccb98", "HEAD"]).returncode == 0
+assert has_fix, f"the CLI checkout ({cli_commit[:8]}) lacks the C-466 file-write fix: update it and rebuild before running"
+print("cli_commit=" + cli_commit)
 turns = int(sys.argv[sys.argv.index("--turns") + 1]) if "--turns" in sys.argv else 40
 brief_override = sys.argv[sys.argv.index("--brief") + 1] if "--brief" in sys.argv else None
 followup = sys.argv[sys.argv.index("--followup") + 1] if "--followup" in sys.argv else None  # continue in the previous run's clone with a follow-up brief

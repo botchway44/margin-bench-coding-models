@@ -29,6 +29,8 @@ Runs were on mains power. Other work shared this machine during some runs, so ab
 - Muse wrote correct source quickly with few tool errors, but wrote weak or no tests, and often used all 40 turns before committing.
 - Muse was also about 8x slower here (one slot, no drafter).
 
+> **Known flaw:** the six Qwen `cli-effort` runs used a CLI build that lacked the local file-write fix, so their file-edit calls failed; Muse's run did not have that handicap, and every other run did not either. Excluding that task, Qwen needed 7 runs for 4 finished tasks (1.75 per task). The task will be repeated for both models on one fixed build. Details: [`REPLICATE.md`](REPLICATE.md).
+
 Full tables, one row per run: [`report.md`](report.md). Raw rows: [`results.jsonl`](results.jsonl).
 
 ## How a run is judged
