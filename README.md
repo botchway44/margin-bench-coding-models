@@ -4,6 +4,20 @@ Can a local model do real coding work on [Margin](https://github.com/botchway44/
 
 **Status: in progress.** 6 of 10 tasks have been run (21 runs). The rest, plus follow-up runs for Muse, are still to come.
 
+## Machine
+
+| | |
+|---|---|
+| Computer | MacBook Pro (Mac17,8), Apple M5 Pro |
+| CPU | 18 cores (6 super + 12 performance) |
+| GPU | 20 cores, Metal 4 |
+| Memory | 48 GB unified |
+| Disk | 1 TB SSD (926 GB usable) |
+| OS | macOS 27.3 |
+| Software | `llama-server` build 12774 (llama.cpp), Node 24, Python 3.12, `margin-cli` from Margin `main` |
+
+Other work shared this machine during some runs, and the power source (battery or mains) was not recorded, so absolute speeds may be a little low. Compare models and settings against each other, not against other hardware.
+
 ## Results so far
 
 | Model | Runs | Runs ending ok | Runs per finished task | Decode speed |
