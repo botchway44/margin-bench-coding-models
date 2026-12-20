@@ -16,7 +16,7 @@ Can a local model do real coding work on [Margin](https://github.com/botchway44/
 | OS | macOS 27.3 |
 | Software | `llama-server` build 12774 (llama.cpp), Node 24, Python 3.12, `margin-cli` from Margin `main` |
 
-Other work shared this machine during some runs, and the power source (battery or mains) was not recorded, so absolute speeds may be a little low. Compare models and settings against each other, not against other hardware.
+Runs were on mains power. Other work shared this machine during some runs, so absolute speeds may be a little low. Compare models and settings against each other, not against other hardware.
 
 ## Results so far
 
