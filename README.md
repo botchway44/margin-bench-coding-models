@@ -12,3 +12,12 @@ Owner request, 2026-12-19: do every task with both local models, store everythin
 Protocol: same brief text, same start commit, same turn limit (40), `--effort medium`, one clean clone per model; the first run uses the goal-level brief; after a failed run only what the failure showed is added and logged as assistance; the outcome is the coordinator's own re-run of the tests plus planted breaks. Compared branches are not merged.
 
 Sibling repos: `margin-bench-serving-settings` (context size, KV cache type, weights vs speed and recall) and `margin-memory-bench` (memory retrieval).
+
+## Related repos
+| Repo | Visibility | Holds |
+|---|---|---|
+| `botchway44/margin` | public | the app and the user docs |
+| `botchway44/margin-internal-docs` | private | plans, history, evals, maintainer notes |
+| `botchway44/margin-bench-coding-models` | private | Muse vs Qwen coding comparison: tasks, runs, traces, report |
+| `botchway44/margin-bench-serving-settings` | private | context, KV cache and weights vs speed and recall |
+| `botchway44/margin-memory-bench` | private | memory retrieval benchmark |
