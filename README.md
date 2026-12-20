@@ -1,23 +1,43 @@
-> To repeat the experiment, start with `REPLICATE.md` (start commits, branches, server settings, the exact command).
+# margin-bench-coding-models
 
-# margin-bench-coding-models: Muse Glimmer 30B vs Qwen4-35B-A3B on Margin's own coding tasks
+Can a local model do real coding work on [Margin](https://github.com/botchway44/margin)? This repo gives the same coding tasks to two local models, Qwen4-35B-A3B (Q4_K_M) and Muse Glimmer 30B (Q8_0), and keeps every brief, patch, trace and score so anyone can check or repeat it.
 
-Owner request, 2026-12-19: do every task with both local models, store everything, write an article from it.
+**Status: in progress.** 6 of 10 tasks have been run (21 runs). The rest, plus follow-up runs for Muse, are still to come.
 
-- `report.md`: generated tables (per task, totals, every run, settings). `results.jsonl`: one row per run (measured from its trace). - `tasks.json` and `tasks/*.brief.md`: the ten tasks, start commit and the goal-level brief given to both models.
-- `runs/<task>/`: what each model produced (`muse-run1.patch`: Muse's first run against the start commit, including new files; `qwen-final.patch`: Qwen's final committed branch against the same start).
-- `traces/`: the margin-cli trace of every run (home folder, name and email scrubbed).
-- `scripts/`: `cmp_run.py` (one run the same way every time), `compare.py` (store and review), `report.py`, `export_bench.py` (this folder).
+## Results so far
 
-Protocol: same brief text, same start commit, same turn limit (40), `--effort medium`, one clean clone per model; the first run uses the goal-level brief; after a failed run only what the failure showed is added and logged as assistance; the outcome is the coordinator's own re-run of the tests plus planted breaks. Compared branches are not merged.
+| Model | Runs | Runs ending ok | Runs per finished task | Decode speed |
+|---|---|---|---|---|
+| Qwen4-35B-A3B | 13 | 6 | 2.6 | about 69 tok/s |
+| Muse Glimmer 30B | 8 | 1 | 8.0 | about 9 tok/s |
 
-Sibling repos: `margin-bench-serving-settings` (context size, KV cache type, weights vs speed and recall) and `margin-memory-bench` (memory retrieval).
+- Qwen finished 5 tasks, usually after one or two corrections.
+- Muse wrote correct source quickly with few tool errors, but wrote weak or no tests, and often used all 40 turns before committing.
+- Muse was also about 8x slower here (one slot, no drafter).
 
-## Related repos
-| Repo | Visibility | Holds |
-|---|---|---|
-| `botchway44/margin` | public | the app and the user docs |
-| `botchway44/margin-internal-docs` | private | plans, history, evals, maintainer notes |
-| `botchway44/margin-bench-coding-models` | private | Muse vs Qwen coding comparison: tasks, runs, traces, report |
-| `botchway44/margin-bench-serving-settings` | private | context, KV cache and weights vs speed and recall |
-| `botchway44/margin-memory-bench` | private | memory retrieval benchmark |
+Full tables, one row per run: [`report.md`](report.md). Raw rows: [`results.jsonl`](results.jsonl).
+
+## How a run is judged
+
+Same brief, same start commit, same limit (40 turns, `--effort medium`), one fresh clone per model. After a failed run, only what the failure showed is added to the brief and logged as help. The outcome is a re-run of the tests plus deliberately planted bugs ("plants"): a good test suite must fail on them. Compared branches are never merged.
+
+## Repeat it
+
+1. Read [`REPLICATE.md`](REPLICATE.md): start commits, branches, server settings, exact command.
+2. Run one task with [`scripts/cmp_run.py`](scripts/cmp_run.py).
+3. Review it and store the row with [`scripts/compare.py`](scripts/compare.py); rebuild the report with [`scripts/report.py`](scripts/report.py).
+
+Needs a Mac or Linux box with `llama-server` (llama.cpp), Node 24, Python 3 and a clone of Margin. Qwen's exact server settings are in [`scripts/qwen-server.env`](scripts/qwen-server.env).
+
+## What is here
+
+| Path | What |
+|---|---|
+| `tasks.json`, `tasks/*.brief.md` | the ten tasks and the briefs both models got |
+| `runs/<task>/` | what each model produced as a patch against the start commit |
+| `traces/` | the `margin-cli` trace of every run (personal details scrubbed) |
+| `report.md`, `results.jsonl` | results |
+| `REPLICATE.md` | how to repeat |
+| `scripts/` | run, store, report and export tools |
+
+Related: [margin-bench-serving-settings](https://github.com/botchway44/margin-bench-serving-settings) (context size, KV cache, speed and recall), [margin-memory-bench](https://github.com/botchway44/margin-memory-bench) (memory retrieval), [margin](https://github.com/botchway44/margin) (the app).
