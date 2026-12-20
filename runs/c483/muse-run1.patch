@@ -1,0 +1,133 @@
+diff --git a/ui/apps/chat/src/lib/components/app/systems/SystemsPanel.svelte b/ui/apps/chat/src/lib/components/app/systems/SystemsPanel.svelte
+index 21ef9a86..ed4886ac 100644
+--- a/ui/apps/chat/src/lib/components/app/systems/SystemsPanel.svelte
++++ b/ui/apps/chat/src/lib/components/app/systems/SystemsPanel.svelte
+@@ -9,10 +9,12 @@
+ 	import type { HomeSnapshot } from '#lib/services/home.service.ts';
+ 	import { getServerConfig, type PartAction, type PartName, type ServerConfig, setServerConfig, systemsAct, type SystemsState } from '#lib/services/systems.service.ts';
+ 	import { modelActivity } from '#lib/stores/model-activity.svelte.ts';
++	import { modelsInstalled } from '#lib/stores/models-installed.svelte.ts';
+ 	import { sidePanel } from '#lib/stores/side-panel.svelte.ts';
+ 	import { runningHint } from '#lib/utils/home-summary.ts';
+ 	import { FAILING_REASON, modelHealthOf, modelStatus } from '#lib/utils/model-health.ts';
+ 	import { goto } from '#lib/utils/navigation.ts';
++	import { modelSubtitle, runningModelName } from '#lib/utils/models-installed.ts';
+ 	import { resolve } from '$app/paths';
+ 	import ArrowsOutSimpleIcon from 'phosphor-svelte/lib/ArrowsOutSimpleIcon';
+ 	import CpuIcon from 'phosphor-svelte/lib/CpuIcon';
+@@ -44,6 +46,10 @@
+ 		if (systems?.desktop && !serverConfig) void getServerConfig().then((c) => (serverConfig = c));
+ 	});
+ 
++	$effect(() => {
++		if (systems?.desktop && !modelsInstalled.loaded) void modelsInstalled.refresh();
++	});
++
+ 	async function openConfigure() {
+ 		serverConfig = await getServerConfig();
+ 
+@@ -99,7 +105,7 @@
+ 			{/snippet}
+ 
+ 			<div class="flex min-w-0 flex-col">
+-				<HomeRow icon={CpuIcon} status={!systems ? { text: 'Not reachable', tone: 'quiet' } : modelStatus(systems.model, modelActivity.busy, runningHint(systems.model.since))} subtitle={systems && modelHealthOf(systems.model) === 'failing' ? FAILING_REASON : serverConfig ? `Qwen · ${Number(serverConfig.config.CONTEXT) / 1024}K context · KV ${serverConfig.config.CACHE_TYPE} · :8123` : 'Qwen on llama-server :8123. It also serves this page.'} testid="model-row" title="Chat model" wrap={systems ? modelHealthOf(systems.model) === 'failing' : false}>
++				<HomeRow icon={CpuIcon} status={!systems ? { text: 'Not reachable', tone: 'quiet' } : modelStatus(systems.model, modelActivity.busy, runningHint(systems.model.since))} subtitle={systems && modelHealthOf(systems.model) === 'failing' ? FAILING_REASON : serverConfig ? modelSubtitle(runningModelName(modelsInstalled.data), Number(serverConfig.config.CONTEXT), serverConfig.config.CACHE_TYPE) : 'Qwen on llama-server :8123. It also serves this page.'} testid="model-row" title="Chat model" wrap={systems ? modelHealthOf(systems.model) === 'failing' : false}>
+ 					{#snippet actions()}
+ 						{@render partButtons('model', systems?.model.actions ?? [])}
+ 
+diff --git a/ui/apps/chat/src/lib/utils/models-installed.ts b/ui/apps/chat/src/lib/utils/models-installed.ts
+index 8cb75748..a989cfb3 100644
+--- a/ui/apps/chat/src/lib/utils/models-installed.ts
++++ b/ui/apps/chat/src/lib/utils/models-installed.ts
+@@ -215,3 +215,24 @@ export function hasNoDrafter(data: InstalledModels | null): boolean {
+ 
+ 	return entry !== undefined && entry.source !== 'found' && !entry.hasDrafter;
+ }
++
++export function runningModelName(data: InstalledModels | null): string {
++	if (!data || !data.active) return 'Chat model';
++
++	if (data.active.id) {
++		const entry = data.installed.find((m) => m.id === data.active!.id);
++		if (entry) return entry.label;
++	}
++
++	const modelPath = data.active.model;
++	if (!modelPath) return 'Chat model';
++
++	const basename = modelPath.split('/').pop() ?? modelPath;
++	const withoutExt = basename.replace(/\.gguf$/i, '');
++	const withoutShard = withoutExt.replace(/-\d+-of-\d+$/, '');
++	return withoutShard || 'Chat model';
++}
++
++export function modelSubtitle(name: string, contextTokens: number, cacheType: string): string {
++	return `${name} · ${contextTokens / 1024}K context · KV ${cacheType} · :8123`;
++}
+diff --git a/ui/apps/chat/tests/unit/systems-model-name.test.ts b/ui/apps/chat/tests/unit/systems-model-name.test.ts
+new file mode 100644
+index 00000000..2bed8933
+--- /dev/null
++++ b/ui/apps/chat/tests/unit/systems-model-name.test.ts
+@@ -0,0 +1,61 @@
++import { readFileSync } from 'node:fs';
++import { describe, expect, it } from 'vitest';
++import { modelSubtitle, runningModelName, type InstalledModels } from '../../src/lib/utils/models-installed.ts';
++
++describe('runningModelName', () => {
++	it('returns label when active id matches installed entry', () => {
++		const data: InstalledModels = {
++			active: { id: 'm1', model: 'ignored.gguf', chosen: true },
++			installed: [{ id: 'm1', label: 'Muse Glimmer 30B', source: 'catalog', files: [], bytes: 0, band: null, hasDrafter: false, hasVision: false, next: false, verified: false }],
++			summary: null
++		};
++		expect(runningModelName(data)).toBe('Muse Glimmer 30B');
++	});
++
++	it('returns second label when two models installed and active is second', () => {
++		const data: InstalledModels = {
++			active: { id: 'm2', model: 'ignored.gguf', chosen: true },
++			installed: [
++				{ id: 'm1', label: 'First', source: 'catalog', files: [], bytes: 0, band: null, hasDrafter: false, hasVision: false, next: false, verified: false },
++				{ id: 'm2', label: 'Second', source: 'catalog', files: [], bytes: 0, band: null, hasDrafter: false, hasVision: false, next: false, verified: false }
++			],
++			summary: null
++		};
++		expect(runningModelName(data)).toBe('Second');
++	});
++
++	it('returns file stem when active id is null', () => {
++		const data: InstalledModels = {
++			active: { id: null, model: 'Muse-Glimmer-30B-Q8_0.gguf', chosen: false },
++			installed: [],
++			summary: null
++		};
++		expect(runningModelName(data)).toBe('Muse-Glimmer-30B-Q8_0');
++	});
++
++	it('removes shard suffix from file name', () => {
++		const data: InstalledModels = {
++			active: { id: null, model: '/models/Qwen3-30B-A3B-Q4_K_M-00001-of-00003.gguf', chosen: false },
++			installed: [],
++			summary: null
++		};
++		expect(runningModelName(data)).toBe('Qwen3-30B-A3B-Q4_K_M');
++	});
++
++	it('returns Chat model when data is null', () => {
++		expect(runningModelName(null)).toBe('Chat model');
++	});
++});
++
++describe('modelSubtitle', () => {
++	it('formats subtitle correctly', () => {
++		expect(modelSubtitle('Muse Glimmer 30B', 131072, 'q8_0')).toBe('Muse Glimmer 30B · 128K context · KV q8_0 · :8123');
++	});
++});
++
++describe('SystemsPanel.svelte', () => {
++	it('does not contain fixed Qwen · text', () => {
++		const panel = readFileSync(new URL('../../src/lib/components/app/systems/SystemsPanel.svelte', import.meta.url), 'utf8');
++		expect(panel).not.toContain('Qwen ·');
++	});
++});
