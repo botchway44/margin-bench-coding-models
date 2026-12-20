@@ -12,7 +12,7 @@ Can a local model do real coding work on [Margin](https://github.com/botchway44/
 | CPU | 18 cores (6 super + 12 performance) |
 | GPU | 20 cores, Metal 4 |
 | Memory | 48 GB unified |
-| Disk | 1 TB SSD (926 GB usable) |
+| Disk | SSD, 926 GB capacity |
 | OS | macOS 27.3 |
 | Software | `llama-server` build 12774 (llama.cpp), Node 24, Python 3.12, `margin-cli` from Margin `main` |
 
